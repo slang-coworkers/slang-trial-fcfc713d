@@ -5993,7 +5993,23 @@ static Decl* parseEnumDecl(Parser* parser)
             parser->pushScopeAndSetParent(decl);
             while (!AdvanceIfMatch(parser, MatchedTokenType::CurlyBraces, &closingToken))
             {
+                // Allow attributes to be attached to enum values, e.g.
+                // `[DeprecatedSince(2025, "use NewEnum.Y")] X = 0`.
+                Modifier* attrModifiers = nullptr;
+                if (parser->LookAheadToken(TokenType::LBracket))
+                {
+                    Modifier** attrModifierLink = &attrModifiers;
+                    ParseSquareBracketAttributes(parser, &attrModifierLink);
+                }
+
                 EnumCaseDecl* caseDecl = parseEnumCaseDecl(parser);
+
+                if (attrModifiers)
+                {
+                    Modifier** caseModifierLink = &caseDecl->modifiers.first;
+                    AddModifier(&caseModifierLink, attrModifiers);
+                }
+
                 AddMember(decl, caseDecl);
 
                 if (AdvanceIf(parser, TokenType::RBrace))

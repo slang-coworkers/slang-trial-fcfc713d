@@ -1113,6 +1113,44 @@ Modifier* SemanticsVisitor::validateAttribute(
 
         deprecatedAttr->message = message;
     }
+    else if (auto deprecatedSinceAttr = as<DeprecatedSinceAttribute>(attr))
+    {
+        SLANG_ASSERT(attr->args.getCount() == 2);
+
+        auto version = checkConstantIntVal(attr->args[0]);
+        if (!version)
+        {
+            return nullptr;
+        }
+
+        String message;
+        if (!checkLiteralStringVal(attr->args[1], &message))
+        {
+            return nullptr;
+        }
+
+        deprecatedSinceAttr->version = int32_t(version->getValue());
+        deprecatedSinceAttr->message = message;
+    }
+    else if (auto removedSinceAttr = as<RemovedSinceAttribute>(attr))
+    {
+        SLANG_ASSERT(attr->args.getCount() == 2);
+
+        auto version = checkConstantIntVal(attr->args[0]);
+        if (!version)
+        {
+            return nullptr;
+        }
+
+        String message;
+        if (!checkLiteralStringVal(attr->args[1], &message))
+        {
+            return nullptr;
+        }
+
+        removedSinceAttr->version = int32_t(version->getValue());
+        removedSinceAttr->message = message;
+    }
     else if (auto knownBuiltinAttr = as<KnownBuiltinAttribute>(attr))
     {
         SLANG_ASSERT(attr->args.getCount() == 1);

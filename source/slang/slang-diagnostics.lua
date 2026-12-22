@@ -2556,6 +2556,20 @@ warning(
     span { loc = "location", message = "~declName:Name has been deprecated: ~message" }
 )
 
+warning(
+    "deprecated-since-usage",
+    31207,
+    "use of a declaration deprecated in this language version",
+    span { loc = "location", message = "~declName:Name is deprecated since Slang version ~version:int. ~message" }
+)
+
+err(
+    "removed-since-usage",
+    31209,
+    "use of a declaration removed in this language version",
+    span { loc = "location", message = "~declName:Name has been removed since Slang version ~version:int. ~message" }
+)
+
 err(
     "modifier-not-allowed",
     31201,
