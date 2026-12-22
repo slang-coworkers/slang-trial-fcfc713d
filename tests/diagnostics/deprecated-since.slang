@@ -28,13 +28,14 @@ void oldBar() {}
 
 void newFoo() {}
 
-[DeprecatedSince(2025, "use NewAlias")]
-typealias OldAlias = float;
-typealias NewAlias = float;
-
 [DeprecatedSince(2025, "use NewStruct")]
 struct OldStruct { int a; }
 struct NewStruct { int a; }
+
+[DeprecatedSince(2025, "use NewAlias")]
+[RemovedSince(2026, "OldAlias is no longer available.")]
+typealias OldAlias = float;
+typealias NewAlias = float;
 
 [DeprecatedSince(2025, "use NewEnum")]
 enum OldEnum { X = 0 }
@@ -118,8 +119,8 @@ int main()
 
     OldAlias oa;
 /*V2026:
-    ^^^^^^^^ use of a declaration deprecated in this language version
-    ^^^^^^^^ OldAlias is deprecated since Slang version 2025. use NewAlias
+    ^^^^^^^^ use of a declaration removed in this language version
+    ^^^^^^^^ OldAlias has been removed since Slang version 2026. OldAlias is no longer available.
 */
 
     OldStruct os;
