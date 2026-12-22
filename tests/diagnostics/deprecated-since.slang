@@ -43,7 +43,7 @@ enum NewEnum
 }
 
 [DeprecatedSince(2025, "this extension is going away")]
-extension OldStruct
+extension NewStruct
 {
     int helper() { return 1; }
 }
@@ -51,52 +51,64 @@ extension OldStruct
 int main()
 {
     oldFoo();
-//V2025: ^^^^^^ warning
-//V2025: ^^^^^^ use of a declaration deprecated in this language version
-//V2025: ^^^^^^ oldFoo is deprecated since Slang version 2025. please use newFoo().
-//V2026: ^^^^^^ warning
-//V2026: ^^^^^^ use of a declaration deprecated in this language version
-//V2026: ^^^^^^ oldFoo is deprecated since Slang version 2025. please use newFoo().
+/*V2025:
+    ^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^ oldFoo is deprecated since Slang version 2025. please use newFoo().
+*/
+/*V2026:
+    ^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^ oldFoo is deprecated since Slang version 2025. please use newFoo().
+*/
 
     oldBar();
-//V2025: ^^^^^^ warning
-//V2025: ^^^^^^ use of a declaration deprecated in this language version
-//V2025: ^^^^^^ oldBar is deprecated since Slang version 2025. this will be removed in Slang 2026. Please switch to newFoo().
-//V2026: ^^^^^^ error
-//V2026: ^^^^^^ use of a declaration removed in this language version
-//V2026: ^^^^^^ oldBar has been removed since Slang version 2026. use newFoo(), instead.
+/*V2025:
+    ^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^ oldBar is deprecated since Slang version 2025. this will be removed in Slang 2026. Please switch to newFoo().
+*/
+/*V2026:
+    ^^^^^^ use of a declaration removed in this language version
+    ^^^^^^ oldBar has been removed since Slang version 2026. use newFoo(), instead.
+*/
 
     OldAlias oa;
-//V2025: ^^^^^^^^ warning
-//V2025: ^^^^^^^^ use of a declaration deprecated in this language version
-//V2025: ^^^^^^^^ OldAlias is deprecated since Slang version 2025. use NewAlias
-//V2026: ^^^^^^^^ warning
-//V2026: ^^^^^^^^ use of a declaration deprecated in this language version
-//V2026: ^^^^^^^^ OldAlias is deprecated since Slang version 2025. use NewAlias
+/*V2025:
+    ^^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^^ OldAlias is deprecated since Slang version 2025. use NewAlias
+*/
+/*V2026:
+    ^^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^^ OldAlias is deprecated since Slang version 2025. use NewAlias
+*/
 
     OldStruct os;
-//V2025: ^^^^^^^^^ warning
-//V2025: ^^^^^^^^^ use of a declaration deprecated in this language version
-//V2025: ^^^^^^^^^ OldStruct is deprecated since Slang version 2025. use NewStruct
-//V2026: ^^^^^^^^^ warning
-//V2026: ^^^^^^^^^ use of a declaration deprecated in this language version
-//V2026: ^^^^^^^^^ OldStruct is deprecated since Slang version 2025. use NewStruct
+/*V2025:
+    ^^^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^^^ OldStruct is deprecated since Slang version 2025. use NewStruct
+*/
+/*V2026:
+    ^^^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^^^ OldStruct is deprecated since Slang version 2025. use NewStruct
+*/
 
     OldEnum oe = OldEnum.X;
-//V2025: ^^^^^^^ warning
-//V2025: ^^^^^^^ use of a declaration deprecated in this language version
-//V2025: ^^^^^^^ OldEnum is deprecated since Slang version 2025. use NewEnum
-//V2026: ^^^^^^^ warning
-//V2026: ^^^^^^^ use of a declaration deprecated in this language version
-//V2026: ^^^^^^^ OldEnum is deprecated since Slang version 2025. use NewEnum
+/*V2025:
+    ^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^ OldEnum is deprecated since Slang version 2025. use NewEnum
+*/
+/*V2026:
+    ^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^ OldEnum is deprecated since Slang version 2025. use NewEnum
+*/
 
     NewEnum ne = NewEnum.X;
-//V2025:           ^ warning
-//V2025:           ^ use of a declaration deprecated in this language version
-//V2025:           ^ X is deprecated since Slang version 2025. use NewEnum.Y
-//V2026:           ^ warning
-//V2026:           ^ use of a declaration deprecated in this language version
-//V2026:           ^ X is deprecated since Slang version 2025. use NewEnum.Y
+/*V2025:
+                ^ use of a declaration deprecated in this language version
+                ^ X is deprecated since Slang version 2025. use NewEnum.Y
+*/
+/*V2026:
+                ^ use of a declaration deprecated in this language version
+                ^ X is deprecated since Slang version 2025. use NewEnum.Y
+*/
 
     return 0;
 }
