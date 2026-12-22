@@ -10,10 +10,14 @@
 //
 // The attributes are shown here on a function, a typealias, a struct, an enum, an
 // enum value and an extension.
+//
+// The legacy and 2025 runs compile the same code (USES_2025): at legacy no
+// diagnostics are expected, at 2025 the deprecated uses warn. The 2026 run
+// compiles its own copy (USES_2026) where the [RemovedSince] error fires.
 
-//DIAGNOSTIC_TEST:SIMPLE(diag=LEGACY): -std legacy
-//DIAGNOSTIC_TEST:SIMPLE(diag=V2025): -std 2025
-//DIAGNOSTIC_TEST:SIMPLE(diag=V2026): -std 2026
+//DIAGNOSTIC_TEST:SIMPLE(diag=LEGACY): -std legacy -DUSES_2025
+//DIAGNOSTIC_TEST:SIMPLE(diag=V2025): -std 2025 -DUSES_2025
+//DIAGNOSTIC_TEST:SIMPLE(diag=V2026): -std 2026 -DUSES_2026
 
 [DeprecatedSince(2025, "please use newFoo().")]
 void oldFoo() {}
@@ -45,17 +49,14 @@ enum NewEnum
 [DeprecatedSince(2025, "this extension is going away")]
 extension NewStruct
 {
-    int helper() { return 1; }
+    static int helper() { return 1; }
 }
 
+#ifdef USES_2025
 int main()
 {
     oldFoo();
 /*V2025:
-    ^^^^^^ use of a declaration deprecated in this language version
-    ^^^^^^ oldFoo is deprecated since Slang version 2025. please use newFoo().
-*/
-/*V2026:
     ^^^^^^ use of a declaration deprecated in this language version
     ^^^^^^ oldFoo is deprecated since Slang version 2025. please use newFoo().
 */
@@ -65,17 +66,9 @@ int main()
     ^^^^^^ use of a declaration deprecated in this language version
     ^^^^^^ oldBar is deprecated since Slang version 2025. this will be removed in Slang 2026. Please switch to newFoo().
 */
-/*V2026:
-    ^^^^^^ use of a declaration removed in this language version
-    ^^^^^^ oldBar has been removed since Slang version 2026. use newFoo(), instead.
-*/
 
     OldAlias oa;
 /*V2025:
-    ^^^^^^^^ use of a declaration deprecated in this language version
-    ^^^^^^^^ OldAlias is deprecated since Slang version 2025. use NewAlias
-*/
-/*V2026:
     ^^^^^^^^ use of a declaration deprecated in this language version
     ^^^^^^^^ OldAlias is deprecated since Slang version 2025. use NewAlias
 */
@@ -85,30 +78,74 @@ int main()
     ^^^^^^^^^ use of a declaration deprecated in this language version
     ^^^^^^^^^ OldStruct is deprecated since Slang version 2025. use NewStruct
 */
-/*V2026:
-    ^^^^^^^^^ use of a declaration deprecated in this language version
-    ^^^^^^^^^ OldStruct is deprecated since Slang version 2025. use NewStruct
-*/
 
-    OldEnum oe = OldEnum.X;
+    OldEnum oe;
 /*V2025:
-    ^^^^^^^ use of a declaration deprecated in this language version
-    ^^^^^^^ OldEnum is deprecated since Slang version 2025. use NewEnum
-*/
-/*V2026:
     ^^^^^^^ use of a declaration deprecated in this language version
     ^^^^^^^ OldEnum is deprecated since Slang version 2025. use NewEnum
 */
 
     NewEnum ne = NewEnum.X;
 /*V2025:
-                ^ use of a declaration deprecated in this language version
-                ^ X is deprecated since Slang version 2025. use NewEnum.Y
+                         ^ use of a declaration deprecated in this language version
+                         ^ X is deprecated since Slang version 2025. use NewEnum.Y
 */
-/*V2026:
-                ^ use of a declaration deprecated in this language version
-                ^ X is deprecated since Slang version 2025. use NewEnum.Y
+
+    NewStruct.helper();
+/*V2025:
+              ^^^^^^ use of a declaration deprecated in this language version
+              ^^^^^^ helper is deprecated since Slang version 2025. this extension is going away
 */
 
     return 0;
 }
+#endif
+
+#ifdef USES_2026
+int main()
+{
+    oldFoo();
+/*V2026:
+    ^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^ oldFoo is deprecated since Slang version 2025. please use newFoo().
+*/
+
+    oldBar();
+/*V2026:
+    ^^^^^^ use of a declaration removed in this language version
+    ^^^^^^ oldBar has been removed since Slang version 2026. use newFoo(), instead.
+*/
+
+    OldAlias oa;
+/*V2026:
+    ^^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^^ OldAlias is deprecated since Slang version 2025. use NewAlias
+*/
+
+    OldStruct os;
+/*V2026:
+    ^^^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^^^ OldStruct is deprecated since Slang version 2025. use NewStruct
+*/
+
+    OldEnum oe;
+/*V2026:
+    ^^^^^^^ use of a declaration deprecated in this language version
+    ^^^^^^^ OldEnum is deprecated since Slang version 2025. use NewEnum
+*/
+
+    NewEnum ne = NewEnum.X;
+/*V2026:
+                         ^ use of a declaration deprecated in this language version
+                         ^ X is deprecated since Slang version 2025. use NewEnum.Y
+*/
+
+    NewStruct.helper();
+/*V2026:
+              ^^^^^^ use of a declaration deprecated in this language version
+              ^^^^^^ helper is deprecated since Slang version 2025. this extension is going away
+*/
+
+    return 0;
+}
+#endif

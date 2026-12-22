@@ -299,6 +299,44 @@ ContainerDecl* isStaticScopeDecl(Decl* decl)
     return nullptr;
 }
 
+// Find a `[DeprecatedSince]`/`[RemovedSince]` attribute on `declRef` or one of its
+// enclosing `extension` declarations that applies to code compiled with
+// `languageVersion`.
+//
+// An attribute on the declaration itself takes precedence over one on an enclosing
+// `extension`. An attribute on an enclosing `extension` applies to uses of its
+// members, because an `extension` declaration cannot be named directly.
+//
+template<typename T>
+static T* findApplicableDeprecationAttribute(
+    DeclRef<Decl> const& declRef,
+    SlangLanguageVersion languageVersion)
+{
+    if (auto attr = declRef.getDecl()->findModifier<T>())
+    {
+        if (languageVersion >= attr->version)
+        {
+            return attr;
+        }
+    }
+    for (auto parent = declRef.getParent(); parent; parent = parent.getParent())
+    {
+        auto parentDecl = parent.getDecl();
+        if (!as<ExtensionDecl>(parentDecl))
+        {
+            continue;
+        }
+        if (auto attr = parentDecl->findModifier<T>())
+        {
+            if (languageVersion >= attr->version)
+            {
+                return attr;
+            }
+        }
+    }
+    return nullptr;
+}
+
 void SemanticsVisitor::diagnoseDeprecatedDeclRefUsage(
     DeclRef<Decl> declRef,
     SourceLoc loc,
@@ -324,6 +362,45 @@ void SemanticsVisitor::diagnoseDeprecatedDeclRefUsage(
     if (originalAppFunDecl && originalAppFunDecl->declRef)
     {
         return;
+    }
+    // The `[DeprecatedSince]`/`[RemovedSince]` checks need the language version
+    // of the module being compiled. Some contexts that construct declaration
+    // references (e.g. reflection) run without a module; there is no meaningful
+    // version to compare against there, so only the plain `[deprecated]`
+    // check applies.
+    //
+    if (auto module = getShared()->m_module)
+    {
+        auto languageVersion = module->getModuleDecl()->languageVersion;
+
+        // A declaration that is removed in the language version being compiled can no
+        // longer be used. Using it is an error that takes precedence over any
+        // deprecation warning from `[DeprecatedSince]`.
+        //
+        if (auto removedSinceAttr =
+                findApplicableDeprecationAttribute<RemovedSinceAttribute>(declRef, languageVersion))
+        {
+            getSink()->diagnose(Diagnostics::RemovedSinceUsage{
+                .declName = declRef.getName(),
+                .version = removedSinceAttr->version,
+                .message = removedSinceAttr->message,
+                .location = loc});
+            return;
+        }
+        // A declaration that is deprecated in the language version being compiled can
+        // still be used, but using it produces a warning.
+        //
+        if (auto deprecatedSinceAttr = findApplicableDeprecationAttribute<DeprecatedSinceAttribute>(
+                declRef,
+                languageVersion))
+        {
+            getSink()->diagnose(Diagnostics::DeprecatedSinceUsage{
+                .declName = declRef.getName(),
+                .version = deprecatedSinceAttr->version,
+                .message = deprecatedSinceAttr->message,
+                .location = loc});
+            return;
+        }
     }
     if (auto deprecatedAttr = declRef.getDecl()->findModifier<DeprecatedAttribute>())
     {
